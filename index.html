@@ -115,13 +115,16 @@ const imgDark=$('#img-dark'),imgLight=$('#img-light'),backDark=$('#back-dark'),b
 function fitPoster(){const W=stage.clientWidth,H=stage.clientHeight,IW=724,IH=2172,y0=330,y1=1790,cy=1010;let sc=Math.max(W/IW,H/IH);if(H/sc<y1-y0)sc=H/(y1-y0);const w=IW*sc,h=IH*sc;let top=H/2-cy*sc;top=Math.min(0,Math.max(H-h,top));fit.style.transform=`translate(${(W-w)/2}px,${top}px) scale(${sc})`}
 let flickF=0,flickOn=0,flickNext=0,flickLoop=false;
 function setLight(v){imgLight.style.opacity=v;$('#faces').style.opacity=v;backLight.style.opacity=v;imgLight.style.filter=v>.95&&flickF<1?'brightness(1.12)':''}
+// 깜빡임 횟수: FLASHES 배열의 [시작,끝,밝기] 개수만큼 깜빡인 뒤 완전히 켜집니다.
+const FLASHES=[[.05,.10,.7],[.17,.21,.5],[.29,.36,.85],[.44,.48,.6],[.56,.63,.9],[.71,.75,.65],[.83,.90,1]];
+function flashAt(f){if(f>=.97)return 1;if(f<=0)return 0;for(const [a,b,v] of FLASHES)if(f>=a&&f<=b)return v;return f>.9?.15:0}
 function flickTick(t){if(flickF<=0||flickF>=1){flickLoop=false;setLight(flickF>=1?1:0);return}if(t>=flickNext){const pOn=.12+.8*Math.pow(flickF,1.3);flickOn=Math.random()<pOn?(.55+.45*Math.random()):(Math.random()<.3?.12:0);flickNext=t+(flickOn?70+Math.random()*(90+flickF*240):60+Math.random()*(210-flickF*130))}setLight(flickOn);requestAnimationFrame(flickTick)}
 function update(){scheduled=false;const H=stage.offsetHeight,scrolled=-$('#opening').getBoundingClientRect().top;const sv=motion.matches?SH.TOTAL:Math.max(0,Math.min(SH.TOTAL,scrolled/H));
 const p=clamp(sv/SH.OPEN),exitE=smooth(clamp((sv-SH.EXIT_FROM)/(SH.EXIT_TO-SH.EXIT_FROM)));
 document.querySelectorAll('.curtain').forEach(c=>{const dir=c.classList.contains('left')?-1:1;c.style.transform=exitE?`translateX(${dir*exitE*105}%)`:'';c.style.visibility=exitE>=1?'hidden':''});valance.style.opacity=1-exitE;valance.style.visibility=exitE>=1?'hidden':'';
 stage.style.setProperty('--p',p);for(let i=0;i<60;i++){const scale=gather((i+.5)/60,p);for(const strips of curtainStrips)strips[i].style.transform=`scaleX(${scale})`}const ropeScale=gather(.69,p);ropes.forEach(rope=>rope.style.transform=`scaleX(${ropeScale})`);$('#cover-copy').style.opacity=Math.max(0,1-p*3);
 const dark=smooth(clamp((sv-SH.DARK_FROM)/(SH.DARK_TO-SH.DARK_FROM)));const hintIn=smooth(clamp((sv-.75)/.3)),hintOut=1-smooth(clamp((sv-SH.DARK_FROM)/.3));$('#dark-hint').style.opacity=Math.min(hintIn,hintOut)*.7;imgDark.style.opacity=dark;backDark.style.opacity=dark;
-flickF=clamp((sv-SH.FLICK_FROM)/(SH.FLICK_TO-SH.FLICK_FROM));if(motion.matches)flickF=1;if(flickF>0&&flickF<1){if(!flickLoop){flickLoop=true;flickNext=0;requestAnimationFrame(flickTick)}}else setLight(flickF>=1?1:0);
+flickF=clamp((sv-SH.FLICK_FROM)/(SH.FLICK_TO-SH.FLICK_FROM));if(motion.matches)flickF=1;setLight(flashAt(flickF));
 if(flickF>=1&&!fired){fired=true;drawConfetti()}if(flickF<=0)fired=false;
 const r=$('#ending').getBoundingClientRect(),endProgress=Math.max(0,Math.min(1,(innerHeight-r.top)/(r.height+innerHeight)*1.6));$('#end-curtain').style.transform=`translateY(${-90+endProgress*90}px)`}
 
