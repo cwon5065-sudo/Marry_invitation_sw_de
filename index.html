@@ -116,8 +116,12 @@ function fitPoster(){const W=stage.clientWidth,H=stage.clientHeight,IW=724,IH=21
 let flickF=0,flickOn=0,flickNext=0,flickLoop=false;
 function setLight(v){imgLight.style.opacity=v;$('#faces').style.opacity=v;backLight.style.opacity=v;imgLight.style.filter=v>.95&&flickF<1?'brightness(1.12)':''}
 // 깜빡임 횟수: FLASHES 배열의 [시작,끝,밝기] 개수만큼 깜빡인 뒤 완전히 켜집니다.
-const FLASHES=[[.05,.10,.7],[.17,.21,.5],[.29,.36,.85],[.44,.48,.6],[.56,.63,.9],[.71,.75,.65],[.83,.90,1]];
-function flashAt(f){if(f>=.97)return 1;if(f<=0)return 0;for(const [a,b,v] of FLASHES)if(f>=a&&f<=b)return v;return f>.9?.15:0}
+const FLASHES=[[.05,.10],[.17,.21],[.29,.36],[.44,.48],[.56,.63],[.71,.75],[.83,.90]];
+const FLICKER_VAR=.3; // 켜진 동안 밝기 편차(30%)
+function flashOn(f){return FLASHES.some(([a,b])=>f>=a&&f<=b)}
+let jitterV=1,jitterNext=0,jitterLoop=false;
+function jitterTick(t){if(!(flickF>0&&flickF<.97&&flashOn(flickF))){jitterLoop=false;return}if(t>=jitterNext){jitterV=1-Math.random()*FLICKER_VAR;jitterNext=t+50+Math.random()*90}setLight(jitterV);requestAnimationFrame(jitterTick)}
+function flashAt(f){if(f>=.97)return 1;if(f<=0)return 0;if(flashOn(f)){if(!jitterLoop){jitterLoop=true;jitterNext=0;requestAnimationFrame(jitterTick)}return 1-Math.random()*FLICKER_VAR}return f>.9?.15:0}
 function flickTick(t){if(flickF<=0||flickF>=1){flickLoop=false;setLight(flickF>=1?1:0);return}if(t>=flickNext){const pOn=.12+.8*Math.pow(flickF,1.3);flickOn=Math.random()<pOn?(.55+.45*Math.random()):(Math.random()<.3?.12:0);flickNext=t+(flickOn?70+Math.random()*(90+flickF*240):60+Math.random()*(210-flickF*130))}setLight(flickOn);requestAnimationFrame(flickTick)}
 function update(){scheduled=false;const H=stage.offsetHeight,scrolled=-$('#opening').getBoundingClientRect().top;const sv=motion.matches?SH.TOTAL:Math.max(0,Math.min(SH.TOTAL,scrolled/H));
 const p=clamp(sv/SH.OPEN),exitE=smooth(clamp((sv-SH.EXIT_FROM)/(SH.EXIT_TO-SH.EXIT_FROM)));
