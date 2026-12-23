@@ -182,7 +182,9 @@ const box=$('#ens-actors'),empty=$('#ens-empty');let names=[];try{names=JSON.par
 names=names.map((v,i)=>typeof v==='string'?{n:v,c:i%CAST}:v);
 // 가장 적게 쓰인 것들 중에서 무작위로 고름: 자리·실루엣이 다 찰 때까지 겹치지 않음
 const pick=(opts,used)=>{const cnt=o=>used.filter(u=>u===o).length;const min=Math.min(...opts.map(cnt));const free=opts.filter(o=>cnt(o)===min);return free[Math.floor(Math.random()*free.length)]};
-const seat=o=>{const all=names.filter(x=>x!==o&&x.s!=null).map(x=>x.s);o.s=pick(SLOTS.map((_,i)=>i),all);o.l=all.filter(x=>x===o.s).length;return o};
+// 중앙 기준 좌(-1)·우(1): 같은 쪽이 연속 3번 나오지 않고, 인원 차이도 2명을 넘지 않게 함
+const side=k=>Math.sign(SLOTS[k][0]-50);
+const seat=o=>{const all=names.filter(x=>x!==o&&x.s!=null).map(x=>x.s);const lr=all.map(side).filter(Boolean),[p,q]=lr.slice(-2),diff=lr.reduce((a,b)=>a+b,0);const ban=p&&p===q?p:Math.abs(diff)>=2?Math.sign(diff):0;o.s=pick(SLOTS.map((_,i)=>i).filter(i=>!ban||side(i)!==ban),all);o.l=all.filter(x=>x===o.s).length;return o};
 names.forEach((o,i)=>{if(o.s==null){o.s=i%SLOTS.length;o.l=Math.floor(i/SLOTS.length)}});
 const place=({n:name,c,s:k,l:lap},animate)=>{const [x,y,sc]=SLOTS[k];const jx=lap?((lap*37)%11-5):0,jy=lap?-lap*2:0;const a=document.createElement('div');a.className='actor';a.style.left=(x+jx)+'%';a.style.top=(y+jy)+'%';a.style.setProperty('--w',(12*sc).toFixed(2)+'cqw');a.style.setProperty('--bx',((c%10)/9*100).toFixed(3)+'%');a.style.setProperty('--by',(Math.floor(c/10)/3*100).toFixed(3)+'%');a.style.zIndex=Math.round((y+jy)*10);
 a.innerHTML='<div class="cone"></div><div class="pool"></div><div class="sil"></div><span class="nm"></span>';a.querySelector('.nm').textContent=name;a.setAttribute('aria-label',name+' 님이 무대에 올랐습니다');box.append(a);
