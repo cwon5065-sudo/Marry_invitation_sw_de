@@ -1,0 +1,5 @@
+Before the Curtain Rises - original composition made for this invitation.
+Instrument samples: tonejs-instruments (saxophone, piano, contrabass, violin) by Nicholaus P. Brosowsky,
+https://github.com/nbrosowsky/tonejs-instruments
+Licensed under CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Changes: samples re-pitched, edited, mixed and processed.

@@ -140,7 +140,7 @@ const CONFIG = {
  venue:'하우스오브포어클락',address:'경기 용인시 수지구 신봉1로347번길 3-32 29호 1층',mapQuery:'경기 용인시 수지구 신봉1로347번길 3-32',kakaoKey:'6459257150b5bfd0d283cef6ad3225ae',groomParents:'[신랑 아버지] · [신랑 어머니]의 아들',brideParents:'[신부 아버지] · [신부 어머니]의 딸',
  contacts:{groom:'010-6688-5065',bride:'[신부 연락처]'},accounts:{groom:'[은행] 000-0000-0000',bride:'[은행] 000-0000-0000'},
  maps:{naver:'',kakao:'',tmap:''},transit:'[지하철역 · 출구 · 버스 노선을 입력하세요]',parking:'[주차장 위치 · 무료 주차 시간을 입력하세요]',
- bgm:'', // 배경음악 파일 경로. 비워 두면 음악 버튼이 나오지 않습니다.
+ bgm:'audio/bgm.mp3', // 배경음악 파일 경로. 비워 두면 음악 버튼이 나오지 않습니다. 악기 샘플 출처: audio/CREDITS.txt
  photos:[{src:'images/photo1.jpg',pos:'center 62%'},null,null,null,null,null]
 };
 const $=s=>document.querySelector(s);document.querySelectorAll('[data-key]').forEach(el=>el.textContent=CONFIG[el.dataset.key]);document.title=`커튼콜 — ${CONFIG.groom} · ${CONFIG.bride}의 결혼식`;$('.end-names').textContent=`${CONFIG.groom} · ${CONFIG.bride} 올림`;
